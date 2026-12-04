@@ -36,6 +36,7 @@ use LidingoCustomisation\Infrastructure\DevServer;
 use LidingoCustomisation\Navigation\PageTreeFetchDepth;
 use LidingoCustomisation\Presentation\BrandTokens;
 use LidingoCustomisation\Presentation\PagePresentation;
+use LidingoCustomisation\Search\SearchCollation;
 use LidingoCustomisation\Search\SearchPage;
 use LidingoCustomisation\Templates\ArticlePageTemplate;
 use LidingoCustomisation\Templates\ContentPageTemplate;
@@ -74,6 +75,7 @@ class App
     private ArchiveLayout $archiveLayout;
     private OngoingWorkArchive $ongoingWorkArchive;
     private ServiceInfoArchive $serviceInfoArchive;
+    private SearchCollation $searchCollation;
     private SearchPage $searchPage;
     private ArticlePageTemplate $articlePageTemplate;
     private EventPageTemplate $eventPageTemplate;
@@ -127,6 +129,7 @@ class App
         $this->archiveLayout = new ArchiveLayout();
         $this->ongoingWorkArchive = new OngoingWorkArchive();
         $this->serviceInfoArchive = new ServiceInfoArchive();
+        $this->searchCollation = new SearchCollation();
         $this->searchPage = new SearchPage();
         $this->articlePageTemplate = new ArticlePageTemplate();
         $this->eventPageTemplate = new EventPageTemplate();
@@ -182,6 +185,7 @@ class App
         $this->archiveLayout->addHooks();
         $this->ongoingWorkArchive->addHooks();
         $this->serviceInfoArchive->addHooks();
+        $this->searchCollation->addHooks();
         $this->searchPage->addHooks();
         $this->articlePageTemplate->addHooks();
         $this->eventPageTemplate->addHooks();
