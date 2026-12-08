@@ -49,7 +49,7 @@ add_filter('lidingo_customisation/article_post_types', function (array $postType
 
 - Write new CSS/JS in this plugin repository.
 - Start Vite with `npm run dev` (default: `http://localhost:5173`).
-- Open the WordPress site over HTTP in local development (`http://municipio-deployment.test`).
+- Open your local WordPress site over HTTP (for example `http://example.test`).
 - If the site is opened over HTTPS while Vite runs over HTTP, the browser may block assets (mixed content).
 - Build with Vite for release/deploy.
 - Keep Municipio theme custom CSS/JS unchanged.
@@ -57,7 +57,7 @@ add_filter('lidingo_customisation/article_post_types', function (array $postType
 ## Local HTTP mode
 
 - Local development is expected to run in HTTP mode end-to-end.
-- Keep the site URL as `http://municipio-deployment.test` when using Vite on `http://localhost:5173`.
+- Keep the local site URL on `http://` when using Vite on `http://localhost:5173`.
 - If `force-ssl` is network-activated locally, disable it locally so WordPress does not rewrite theme/plugin assets to `https://` while browsing over `http://`.
 - In local HTTP development mode (`WP_ENV=development` + `home_url()` with `http://`), this plugin strips CSP directives `upgrade-insecure-requests` and `block-all-mixed-content` even when Vite dev server is off.
 
@@ -75,14 +75,17 @@ add_filter('lidingo_customisation/article_post_types', function (array $postType
 
 ## Push and deploy flow
 
-- Make source changes in this repository, not in the installed copy under `wp-content/plugins/`.
-- Commit and push to `Consid-Webbteamet/lidingo-customisation` (`main` branch; the deployment repository requires `dev-main`).
-- In the WordPress deployment repository, run:
-  - `composer update consid-webbteamet/lidingo-customisation`
-- Commit updated `composer.lock` in the deployment repository.
-- Production deploy runs `composer install`, which installs the exact commit reference from `composer.lock`.
+- Make source changes in this repository, not in the installed copy under `wp-content/plugins/lidingo-customisation/`.
+- During local development, Vite serves source CSS/JS directly. PHP, views and token JSON are read from the installed copy, so sync those files to it when testing locally.
+- The WordPress deployment repository requires this plugin as `consid-webbteamet/lidingo-customisation` through its `composer.local.json`:
+  - the stage branch requires `dev-staging`
+  - the production branch requires `dev-main`
+- The deployment build regenerates `composer.lock` when `composer.local.json` is present, so each deploy installs the latest commit on the required branch.
+- Release flow: merge to `staging` and deploy stage for review, then merge `staging` into `main` before deploying production.
+- When merging the deployment repository's stage branch into production, check that `composer.local.json` requires `dev-main`, not `dev-staging`.
 
 ## Build artifacts
 
 - `dist/` is gitignored in this repository and should not be committed here.
 - Deployment packaging is expected to run root `build.php`, which runs child plugin `build.php` and builds `dist/` during CI/CD.
+- `php build.php` runs Composer and npm installs before `npm run build`. Use `--no-composer` when Composer dependencies are already installed and `--cleanup` to strip build-time source files when packaging.
